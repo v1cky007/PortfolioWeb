@@ -40,7 +40,7 @@ const StatCard = ({ icon: Icon, label, value, suffix, isVisible }) => {
   const count = useCountUp(value, 2000, isVisible);
 
   return (
-    <div className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:border-[#BF00FF]/40 hover:bg-[#BF00FF]/5 transition-all duration-300 group">
+    <div className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#BF00FF]/40 hover:bg-[#BF00FF]/5 transition-all duration-300 group">
       <div className="w-14 h-14 rounded-full bg-[#BF00FF]/10 flex items-center justify-center group-hover:bg-[#BF00FF]/20 transition-colors">
         <Icon className="w-7 h-7 text-[#BF00FF]" />
       </div>

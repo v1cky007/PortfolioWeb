@@ -6,7 +6,7 @@ import {
 import { HiOutlineMail } from "react-icons/hi";
 import { WordRotate } from "@/components/magicui/word-rotate";
 import { AuroraText } from "../components/magicui/aurora-text";
-import profileImage from "@/assets/profileImage.jpeg";
+import profileImage from "@/assets/profile.jpg";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { useLenis } from "./LenisContext";
 import TypeWriter from "./TypeWriter";
@@ -17,7 +17,7 @@ const Hero = () => {
   const handleScrollToProjects = () => {
     const projectsSection = document.getElementById("projects");
     if (projectsSection && lenis) {
-      lenis.scrollTo(projectsSection.offsetTop);
+      lenis.scrollTo(projectsSection);
     } else if (projectsSection) {
       projectsSection.scrollIntoView({ behavior: "smooth" });
     }

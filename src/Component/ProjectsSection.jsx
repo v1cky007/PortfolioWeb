@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useContext } from "react";
 import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import { LenisContext } from "./LenisContext";
-import estateflowImg from "@/assets/Estateflow.png";
-import vortexplayImg from "@/assets/VotexPlay.png";
-import groceryImg from "@/assets/GroceryStore.png";
+import estateflowImg from "@/assets/estateflow.jpg";
+import vortexplayImg from "@/assets/vortexplay.jpg";
+import groceryImg from "@/assets/GroceryStore.svg";
 import "./ProjectsSection.css";
 
 const projects = [
@@ -355,7 +355,7 @@ export const ProjectsSection = () => {
               }}
             >
               <div className="project-image-container">
-                <img src={project.image} alt={`${project.title} - ${project.description.split('.')[0]}`} loading="lazy" />
+                <img src={project.image} alt={`${project.title} - ${project.description.split('.')[0]}`} loading="lazy" decoding="async" />
                 <div className="project-image-overlay">
                   <span className="project-view-btn">
                     View Details

@@ -3,6 +3,13 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLenis } from "@/Component/LenisContext";
+// Self-hosted footer font (Latin subset). Google Fonts was blocked by the CSP.
+import "@fontsource/plus-jakarta-sans/latin-400.css";
+import "@fontsource/plus-jakarta-sans/latin-500.css";
+import "@fontsource/plus-jakarta-sans/latin-600.css";
+import "@fontsource/plus-jakarta-sans/latin-700.css";
+import "@fontsource/plus-jakarta-sans/latin-800.css";
 import { cn } from "@/lib/utils";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { HiOutlineMail } from "react-icons/hi";
@@ -12,7 +19,16 @@ if (typeof window !== "undefined") {
 }
 
 const STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+/* The footer is a fixed layer behind the whole page. While it's off-screen,
+   hide it and freeze its animations so it costs nothing during scrolling. */
+.cinematic-footer-wrapper[data-active="false"] {
+  visibility: hidden;
+}
+.cinematic-footer-wrapper[data-active="false"] *,
+.cinematic-footer-wrapper[data-active="false"] *::before,
+.cinematic-footer-wrapper[data-active="false"] *::after {
+  animation-play-state: paused !important;
+}
 
 .cinematic-footer-wrapper {
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -40,22 +56,28 @@ const STYLES = `
   to { transform: translateX(-50%); }
 }
 
+/* transform-only: animating filter repaints every frame */
 @keyframes footer-heartbeat {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px color-mix(in oklch, var(--destructive) 50%, transparent)); }
-  15%, 45% { transform: scale(1.2); filter: drop-shadow(0 0 10px color-mix(in oklch, var(--destructive) 80%, transparent)); }
+  0%, 100% { transform: scale(1); }
+  15%, 45% { transform: scale(1.2); }
   30% { transform: scale(1); }
 }
 
 .animate-footer-breathe {
   animation: footer-breathe 8s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
 
 .animate-footer-scroll-marquee {
   animation: footer-scroll-marquee 40s linear infinite;
+  will-change: transform;
 }
 
 .animate-footer-heartbeat {
+  display: inline-block;
   animation: footer-heartbeat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+  text-shadow: 0 0 8px color-mix(in oklch, #BF00FF 60%, transparent);
+  will-change: transform;
 }
 
 .footer-bg-grid {
@@ -83,9 +105,14 @@ const STYLES = `
     inset 0 1px 1px var(--pill-highlight),
     inset 0 -1px 2px var(--pill-inset-shadow);
   border: 1px solid var(--pill-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  /* No backdrop-filter: it re-blurs the animated background every frame.
+     Only transition paint properties: "transition: all" also animated
+     transform and fought GSAP's magnetic movement, making it laggy. */
+  transition:
+    background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-glass-pill:hover {
@@ -107,9 +134,11 @@ const STYLES = `
   background: linear-gradient(180deg, color-mix(in oklch, var(--foreground) 10%, transparent) 0%, transparent 60%);
   -webkit-background-clip: text;
   background-clip: text;
+  will-change: transform, opacity;
 }
 
 .footer-text-glow {
+  will-change: transform, opacity;
   background: linear-gradient(180deg, var(--foreground) 0%, color-mix(in oklch, var(--foreground) 40%, transparent) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -132,6 +161,8 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
       if (typeof window === "undefined") return;
       const element = localRef.current;
       if (!element) return;
+      // No magnetic effect on touch screens (there is no hover to follow)
+      if (window.matchMedia("(hover: none)").matches) return;
 
       const ctx = gsap.context(() => {
         const handleMouseMove = (e: MouseEvent) => {
@@ -149,6 +180,8 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
             scale: 1.05,
             ease: "power2.out",
             duration: 0.4,
+            // Replace the previous tween instead of stacking one per mouse event
+            overwrite: "auto",
           });
         };
 
@@ -161,6 +194,7 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
             scale: 1,
             ease: "elastic.out(1, 0.3)",
             duration: 1.2,
+            overwrite: "auto",
           });
         };
 
@@ -210,6 +244,24 @@ export function CinematicFooter() {
   const giantTextRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
+  const lenis = useLenis();
+
+  // Only paint and animate the fixed footer while its reveal area is near the viewport
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const footer = footerRef.current;
+    if (!wrapper || !footer) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        footer.dataset.active = entry.isIntersecting ? "true" : "false";
+      },
+      { rootMargin: "200px 0px" }
+    );
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -255,7 +307,9 @@ export function CinematicFooter() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Native smooth scroll fights Lenis; go through Lenis when it's running
+    if (lenis) lenis.scrollTo(0);
+    else window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -270,9 +324,13 @@ export function CinematicFooter() {
           clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)",
         }}
       >
-        <footer className="fixed bottom-0 left-0 z-0 flex h-screen w-full flex-col justify-between overflow-hidden section-dark text-foreground cinematic-footer-wrapper">
-          {/* Ambient */}
-          <div className="footer-aurora absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
+        <footer
+          ref={footerRef}
+          data-active="false"
+          className="fixed bottom-0 left-0 z-0 flex h-screen w-full flex-col justify-between overflow-hidden section-dark text-foreground cinematic-footer-wrapper"
+        >
+          {/* Ambient (the radial gradient is already soft; a blur filter here was very costly) */}
+          <div className="footer-aurora absolute left-1/2 top-1/2 h-[70vh] w-[90vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] pointer-events-none z-0" />
           <div className="footer-bg-grid absolute inset-0 z-0 pointer-events-none" />
 
           {/* Giant text */}
@@ -284,7 +342,7 @@ export function CinematicFooter() {
           </div>
 
           {/* Marquee */}
-          <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-[#BF00FF]/10 bg-[var(--theme-bg)]/80 backdrop-blur-md py-4 z-10 -rotate-2 scale-110 shadow-2xl">
+          <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-[#BF00FF]/10 bg-[var(--theme-bg)]/90 py-4 z-10 -rotate-2 scale-110 shadow-2xl">
             <div className="flex w-max animate-footer-scroll-marquee text-xs md:text-sm font-bold tracking-[0.3em] text-muted-foreground uppercase">
               <MarqueeItem />
               <MarqueeItem />

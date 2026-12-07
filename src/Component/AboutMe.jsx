@@ -10,7 +10,7 @@ const AboutMe = () => {
   const scrollToProjects = () => {
     const el = document.getElementById("projects");
     if (el && lenis) {
-      lenis.scrollTo(el.offsetTop, { duration: 2.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+      lenis.scrollTo(el, { duration: 1.6, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
     }
   };
   return (

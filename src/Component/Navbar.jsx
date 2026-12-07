@@ -41,7 +41,7 @@ const Navbar = () => {
   const handleScroll = (id) => {
     const element = document.getElementById(id);
     if (element && lenis) {
-      lenis.scrollTo(element.offsetTop);
+      lenis.scrollTo(element);
     } else if (element) {
       element.scrollIntoView({ behavior: "smooth" });
     }

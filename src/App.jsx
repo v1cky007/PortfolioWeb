@@ -10,6 +10,8 @@ import { ProjectsSection } from './Component/ProjectsSection';
 import { ContactSection } from './Component/ContactSection';
 import { LenisContext } from './Component/LenisContext';
 import Lenis from '@studio-freight/lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ExperienceSection from './Component/ExperienceSection';
 import ScrollProgress from './Component/ScrollProgress';
 import StatsSection from './Component/StatsSection';
@@ -27,34 +29,73 @@ import AdminPosts from './Component/AdminPosts';
 import AdminPostEditor from './Component/AdminPostEditor';
 import AdminAnalytics from './Component/AdminAnalytics';
 
+gsap.registerPlugin(ScrollTrigger);
+
+// Native-scroll stand-in with the same API surface the app uses
+// (scrollTo / on / off / start / stop). Used when the user prefers
+// reduced motion or Lenis fails to start.
+function createNativeScroller(smooth) {
+  const handlers = new Map();
+  return {
+    scrollTo(target, opts = {}) {
+      const offset = opts.offset || 0;
+      const top =
+        typeof target === 'number'
+          ? target
+          : target.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    },
+    on(event, cb) {
+      if (event !== 'scroll') return;
+      const h = () => cb({ scroll: window.scrollY });
+      handlers.set(cb, h);
+      window.addEventListener('scroll', h, { passive: true });
+    },
+    off(event, cb) {
+      const h = handlers.get(cb);
+      if (h) window.removeEventListener('scroll', h);
+      handlers.delete(cb);
+    },
+    start() {},
+    stop() {},
+  };
+}
+
 function PortfolioPage() {
   const [lenis, setLenis] = useState(null);
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setLenis(createNativeScroller(false));
+      return;
+    }
+
     try {
       const lenisInstance = new Lenis({
-        duration: 1.2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smooth: true,
+        lerp: 0.09,            // lower = silkier glide, higher = snappier
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.5,  // touch stays native; this only tunes sync
       });
+
+      // One animation loop for everything: GSAP's ticker drives Lenis,
+      // and every Lenis scroll tells ScrollTrigger to update in the same frame.
+      lenisInstance.on('scroll', ScrollTrigger.update);
+      const tick = (time) => lenisInstance.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
 
       setLenis(lenisInstance);
 
-      let rafId;
-      const raf = (time) => {
-        lenisInstance.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-
-      rafId = requestAnimationFrame(raf);
-
       return () => {
-        cancelAnimationFrame(rafId);
+        gsap.ticker.remove(tick);
+        lenisInstance.off('scroll', ScrollTrigger.update);
         lenisInstance.destroy();
       };
     } catch (err) {
       console.error("Lenis init failed:", err);
-      setLenis({ scrollTo: () => {}, on: () => {}, off: () => {} });
+      setLenis(createNativeScroller(true));
     }
   }, []);
 
