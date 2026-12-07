@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './index.css';
 import './theme.css';
@@ -9,7 +9,8 @@ import SkillsSection from './Component/SkillsSection';
 import { ProjectsSection } from './Component/ProjectsSection';
 import { ContactSection } from './Component/ContactSection';
 import { LenisContext } from './Component/LenisContext';
-import Lenis from '@studio-freight/lenis';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ExperienceSection from './Component/ExperienceSection';
@@ -19,15 +20,26 @@ import { CinematicFooter } from './components/ui/motion-footer';
 import SplashScreen from './Component/SplashScreen';
 import ErrorBoundary from './Component/ErrorBoundary';
 import NotFound from './Component/NotFound';
-import BlogPage from './Component/BlogPage';
-import BlogPost from './Component/BlogPost';
 import SectionDivider from './Component/SectionDivider';
-import AdminLayout from './Component/AdminLayout';
-import AdminLogin from './Component/AdminLogin';
-import AdminDashboard from './Component/AdminDashboard';
-import AdminPosts from './Component/AdminPosts';
-import AdminPostEditor from './Component/AdminPostEditor';
-import AdminAnalytics from './Component/AdminAnalytics';
+
+// Blog and admin pages (and the Supabase client they pull in) load only when
+// visited, so the home page downloads much less JavaScript.
+const BlogPage = lazy(() => import('./Component/BlogPage'));
+const BlogPost = lazy(() => import('./Component/BlogPost'));
+const AdminLayout = lazy(() => import('./Component/AdminLayout'));
+const AdminLogin = lazy(() => import('./Component/AdminLogin'));
+const AdminDashboard = lazy(() => import('./Component/AdminDashboard'));
+const AdminPosts = lazy(() => import('./Component/AdminPosts'));
+const AdminPostEditor = lazy(() => import('./Component/AdminPostEditor'));
+const AdminAnalytics = lazy(() => import('./Component/AdminAnalytics'));
+
+function RouteLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#0a0a0f]" role="status" aria-label="Loading">
+      <div className="w-8 h-8 border-2 border-[#BF00FF]/30 border-t-[#BF00FF] rounded-full animate-spin" />
+    </div>
+  );
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -151,6 +163,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <Suspense fallback={<RouteLoader />}>
         <Routes>
           <Route path="/" element={<PortfolioPage />} />
           <Route path="/blog" element={<BlogPage />} />
@@ -171,6 +184,7 @@ function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </ErrorBoundary>
   );

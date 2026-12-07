@@ -165,19 +165,10 @@
   }
 }
 
-/* Lenis smooth-scroll base styles (keeps native smooth-scroll from fighting Lenis) */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
+/* Native smooth scrolling would fight Lenis; Lenis's own base styles are
+   imported in App.jsx (lenis/dist/lenis.css). */
+html.lenis {
   scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
 }
 
 /* Respect users who ask the OS for less motion */
