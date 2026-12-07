@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Eye, TrendingUp, Globe, Calendar, AlertTriangle } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
@@ -15,15 +15,7 @@ export default function AdminAnalytics() {
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState("7d");
 
-  useEffect(() => {
-    if (isSupabaseConfigured()) {
-      fetchAnalytics();
-    } else {
-      setLoading(false);
-    }
-  }, [timeRange]);
-
-  async function fetchAnalytics() {
+  const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     const now = new Date();
     let startDate = new Date();
@@ -106,7 +98,15 @@ export default function AdminAnalytics() {
       recentViews: recentViews || [],
     });
     setLoading(false);
-  }
+  }, [timeRange]);
+
+  useEffect(() => {
+    if (isSupabaseConfigured()) {
+      fetchAnalytics();
+    } else {
+      setLoading(false);
+    }
+  }, [fetchAnalytics]);
 
   const maxDayViews = Math.max(...analytics.viewsByDay.map((d) => d.count), 1);
 

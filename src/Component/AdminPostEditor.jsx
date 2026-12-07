@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Eye, AlertTriangle } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -32,12 +32,7 @@ export default function AdminPostEditor() {
   const [fetching, setFetching] = useState(isEditing);
   const [preview, setPreview] = useState(false);
 
-  useEffect(() => {
-    if (isEditing && isSupabaseConfigured()) fetchPost();
-    else setFetching(false);
-  }, [id]);
-
-  async function fetchPost() {
+  const fetchPost = useCallback(async () => {
     const { data } = await supabase.from("posts").select("*").eq("id", id).single();
     if (data) {
       setForm({
@@ -53,7 +48,12 @@ export default function AdminPostEditor() {
       });
     }
     setFetching(false);
-  }
+  }, [id]);
+
+  useEffect(() => {
+    if (isEditing && isSupabaseConfigured()) fetchPost();
+    else setFetching(false);
+  }, [isEditing, fetchPost]);
 
   function handleChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
