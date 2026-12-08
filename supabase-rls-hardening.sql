@@ -4,7 +4,7 @@
 --
 -- BEFORE RUNNING:
 --   1. Create your admin user (Authentication -> Users -> Add user).
---   2. Replace every  admin@example.com  below with that user's email.
+--   2. The admin email below is set to v1gneashm007@gmail.com.
 --   3. Turn OFF public sign-ups (Authentication -> Sign In / Providers ->
 --      "Allow new users to sign up"). Sign-ups are currently ON, which
 --      means anyone could create an account.
@@ -24,7 +24,7 @@ RETURNS boolean
 LANGUAGE sql
 STABLE
 AS $$
-  SELECT coalesce(auth.jwt() ->> 'email', '') = 'admin@example.com';
+  SELECT coalesce(auth.jwt() ->> 'email', '') = 'v1gneashm007@gmail.com';
 $$;
 
 -- ---------- posts ----------
@@ -34,6 +34,10 @@ DROP POLICY IF EXISTS "Authenticated can manage posts" ON posts;
 DROP POLICY IF EXISTS "Authenticated users can insert posts" ON posts;
 DROP POLICY IF EXISTS "Authenticated users can update posts" ON posts;
 DROP POLICY IF EXISTS "Authenticated users can delete posts" ON posts;
+-- Make this script safe to run more than once
+DROP POLICY IF EXISTS "Admin can insert posts" ON posts;
+DROP POLICY IF EXISTS "Admin can update posts" ON posts;
+DROP POLICY IF EXISTS "Admin can delete posts" ON posts;
 
 CREATE POLICY "Admin can insert posts" ON posts
   FOR INSERT TO authenticated WITH CHECK (public.is_admin());
@@ -49,6 +53,7 @@ CREATE POLICY "Admin can delete posts" ON posts
 -- ---------- page_views ----------
 -- Raw analytics (user agent, ip hash) should not be public
 DROP POLICY IF EXISTS "Public can read views" ON page_views;
+DROP POLICY IF EXISTS "Admin can read views" ON page_views;
 CREATE POLICY "Admin can read views" ON page_views
   FOR SELECT TO authenticated USING (public.is_admin());
 
