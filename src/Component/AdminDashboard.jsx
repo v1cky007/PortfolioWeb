@@ -131,6 +131,7 @@ export default function AdminDashboard() {
           <Link
             to="/blog"
             target="_blank"
+            rel="noopener noreferrer"
             className="bg-white/[0.02] border border-white/5 rounded-xl p-5 hover:bg-white/[0.04] transition-colors"
           >
             <h3 className="text-white font-semibold mb-1">View Blog</h3>

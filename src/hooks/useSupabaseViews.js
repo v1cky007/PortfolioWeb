@@ -19,25 +19,13 @@ export function useRecordView(postId) {
     async function record() {
       // Fire and forget - don't block rendering
       if (isSupabaseConfigured() && (await checkTablesExist())) {
-        // Record in Supabase (non-blocking)
+        // Record in Supabase (non-blocking). The database trigger from
+        // supabase-rls-hardening.sql increments posts.views, so visitors
+        // never need write access to the posts table.
         supabase.from("page_views").insert({
           post_id: postId,
           viewed_at: new Date().toISOString(),
-        }).then(() => {
-          // Increment post view count after insert
-          return supabase
-            .from("posts")
-            .select("views")
-            .eq("id", postId)
-            .single();
-        }).then(({ data: post }) => {
-          if (post) {
-            supabase
-              .from("posts")
-              .update({ views: (post.views || 0) + 1 })
-              .eq("id", postId);
-          }
-        }).catch(() => {
+        }).then(() => {}, () => {
           // Silently fail - don't break the experience
         });
       } else {

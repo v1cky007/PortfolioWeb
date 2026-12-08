@@ -94,6 +94,7 @@ export default function AdminPosts() {
               <Link
                 to={`/blog/${post.id}`}
                 target="_blank"
+                rel="noopener noreferrer"
                 className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-colors shrink-0"
               >
                 <ExternalLink size={16} />
@@ -169,6 +170,7 @@ export default function AdminPosts() {
                 <Link
                   to={`/blog/${post.id}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                   title="View live"
                 >

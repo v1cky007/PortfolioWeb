@@ -11,6 +11,15 @@ const CATEGORIES = [
   { name: "Thoughts", color: "#BF00FF" },
 ];
 
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const EMPTY_POST = {
   title: "",
   excerpt: "",
@@ -203,7 +212,9 @@ export default function AdminPostEditor() {
                 <div className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white text-sm min-h-[400px] prose prose-invert prose-sm max-w-none">
                   <div
                     dangerouslySetInnerHTML={{
-                      __html: form.content
+                      // Escape first so post content can never inject HTML/scripts
+                      // into the admin session; then apply the Markdown tags.
+                      __html: escapeHtml(form.content)
                         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
                         .replace(/\*(.*?)\*/g, "<em>$1</em>")
                         .replace(/^## (.*$)/gm, '<h2 class="text-lg font-bold text-white mt-6 mb-2">$1</h2>')

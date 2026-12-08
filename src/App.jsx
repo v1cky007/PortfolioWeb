@@ -141,25 +141,6 @@ function PortfolioPage() {
 }
 
 function App() {
-  useEffect(() => {
-    const blockKeys = (e) => {
-      if (e.key === 'F12') { e.preventDefault(); return; }
-      if (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) {
-        e.preventDefault(); return;
-      }
-      if (e.ctrlKey && (e.key === 'u' || e.key === 'U')) {
-        e.preventDefault(); return;
-      }
-    };
-    document.addEventListener('keydown', blockKeys);
-    const blockContext = (e) => e.preventDefault();
-    document.addEventListener('contextmenu', blockContext);
-    return () => {
-      document.removeEventListener('keydown', blockKeys);
-      document.removeEventListener('contextmenu', blockContext);
-    };
-  }, []);
-
   return (
     <ErrorBoundary>
       <BrowserRouter>
