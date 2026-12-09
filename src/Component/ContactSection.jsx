@@ -1,15 +1,5 @@
 import React, { useState } from "react";
-import {
-  Instagram,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-  Twitch,
-  Twitter,
-  X,
-} from "lucide-react";
+import { Mail, MapPin, Phone, Send, X } from "lucide-react";
 import emailjs from "@emailjs/browser";
 
 import "./ContactSection.css";

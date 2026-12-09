@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useContext } from "react";
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { GithubIcon } from "@/components/ui/brand-icons";
 import { LenisContext } from "./LenisContext";
 import estateflowImg from "@/assets/estateflow.jpg";
 import vortexplayImg from "@/assets/vortexplay.jpg";
@@ -219,7 +220,7 @@ const ProjectModal = ({ project, onClose }) => {
           {/* Quick links */}
           <div className="modal-links-bar">
             <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="modal-link-btn">
-              <Github size={16} />
+              <GithubIcon size={16} />
               <span>Source Code</span>
               <IconArrowUpRight />
             </a>
@@ -390,7 +391,7 @@ export const ProjectsSection = () => {
                     className="project-link"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Github size={20} />
+                    <GithubIcon size={20} />
                   </a>
                 </div>
               </div>

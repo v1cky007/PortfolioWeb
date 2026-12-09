@@ -1,9 +1,6 @@
 import React from "react";
-import {
-  FaLinkedin,
-  FaGithub,
-} from "react-icons/fa";
-import { HiOutlineMail } from "react-icons/hi";
+import { Mail } from "lucide-react";
+import { GithubIcon, LinkedinIcon } from "@/components/ui/brand-icons";
 import { WordRotate } from "@/components/magicui/word-rotate";
 import { AuroraText } from "../components/magicui/aurora-text";
 import profileImage from "@/assets/profile.jpg";
@@ -79,7 +76,7 @@ const Hero = () => {
               rel="noopener noreferrer"
               className="text-themed-muted hover:text-white text-xl transition"
             >
-              <FaGithub />
+              <GithubIcon />
             </a>
             <a
               href="https://www.linkedin.com/in/m-vigneash-5aa770299"
@@ -87,14 +84,14 @@ const Hero = () => {
               rel="noopener noreferrer"
               className="text-themed-muted hover:text-[#0e76a8] text-xl transition"
             >
-              <FaLinkedin />
+              <LinkedinIcon />
             </a>
             <a
               href="mailto:v1gneashm007@gmail.com"
               className="text-themed-muted hover:text-[#EA4335] text-xl transition"
               data-lenis-prevent
             >
-              <HiOutlineMail />
+              <Mail size="1em" />
             </a>
           </div>
         </div>

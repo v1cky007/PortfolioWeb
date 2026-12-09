@@ -67,10 +67,16 @@ const SkillsSection = () => {
   const barsRef = useRef(null);
   const filteredSkills = skills.filter(skill => skill.category === activeCategory);
 
-  useEffect(() => {
+  // Switching category resets the bars here (in the event), not in an effect
+  const selectCategory = (category) => {
     setBarsVisible(false);
+    setActiveCategory(category);
+  };
+
+  useEffect(() => {
+    let observer;
     const timer = setTimeout(() => {
-      const observer = new IntersectionObserver(
+      observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
             setBarsVisible(true);
@@ -79,11 +85,12 @@ const SkillsSection = () => {
         },
         { threshold: 0.3 }
       );
-
       if (barsRef.current) observer.observe(barsRef.current);
-      return () => observer.disconnect();
     }, 50);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect(); // previously leaked: the inner cleanup was never called
+    };
   }, [activeCategory]);
 
   return (
@@ -124,7 +131,7 @@ const SkillsSection = () => {
             {categories.map((category, key) => (
               <button
                 key={key}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => selectCategory(category)}
                 className={cn("category-btn", activeCategory === category ? "active" : "")}
               >
                 {category}

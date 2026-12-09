@@ -11,8 +11,6 @@ import { ContactSection } from './Component/ContactSection';
 import { LenisContext } from './Component/LenisContext';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ExperienceSection from './Component/ExperienceSection';
 import ScrollProgress from './Component/ScrollProgress';
 import StatsSection from './Component/StatsSection';
@@ -34,7 +32,8 @@ function RouteLoader() {
   );
 }
 
-gsap.registerPlugin(ScrollTrigger);
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Native-scroll stand-in with the same API surface the app uses
 // (scrollTo / on / off / start / stop). Used when the user prefers
@@ -67,41 +66,34 @@ function createNativeScroller(smooth) {
 }
 
 function PortfolioPage() {
-  const [lenis, setLenis] = useState(null);
+  // Reduced motion: plain native scrolling, available on the first render.
+  const [lenis, setLenis] = useState(() =>
+    prefersReducedMotion() ? createNativeScroller(false) : null
+  );
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      setLenis(createNativeScroller(false));
-      return;
-    }
+    if (prefersReducedMotion()) return;
 
+    let instance;
     try {
-      const lenisInstance = new Lenis({
+      instance = new Lenis({
         lerp: 0.09,            // lower = silkier glide, higher = snappier
         smoothWheel: true,
         wheelMultiplier: 1,
-        touchMultiplier: 1.5,  // touch stays native; this only tunes sync
+        touchMultiplier: 1.5,
+        autoRaf: true,         // Lenis runs its own animation loop
       });
-
-      // One animation loop for everything: GSAP's ticker drives Lenis,
-      // and every Lenis scroll tells ScrollTrigger to update in the same frame.
-      lenisInstance.on('scroll', ScrollTrigger.update);
-      const tick = (time) => lenisInstance.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-
-      setLenis(lenisInstance);
-
-      return () => {
-        gsap.ticker.remove(tick);
-        lenisInstance.off('scroll', ScrollTrigger.update);
-        lenisInstance.destroy();
-      };
     } catch (err) {
       console.error("Lenis init failed:", err);
-      setLenis(createNativeScroller(true));
+      instance = createNativeScroller(true);
     }
+
+    // Lenis is an external system: it must be created after mount and
+    // destroyed on unmount, so the instance is handed to React from here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLenis(instance);
+
+    return () => instance.destroy?.();
   }, []);
 
   if (!lenis) return <SplashScreen />;

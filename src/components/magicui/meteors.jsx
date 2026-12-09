@@ -1,6 +1,5 @@
-"use client";;
 import { cn } from "@/lib/utils";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 export const Meteors = ({
   number = 20,
@@ -11,20 +10,20 @@ export const Meteors = ({
   angle = 215,
   className
 }) => {
-  const [meteorStyles, setMeteorStyles] = useState([]);
-
-  useEffect(() => {
-    const styles = [...new Array(number)].map(() => ({
+  // Random positions are generated once, on first render (lazy initializer),
+  // instead of in an effect that triggered a second render.
+  const [meteorStyles] = useState(() =>
+    [...new Array(number)].map(() => ({
       "--angle": -angle + "deg",
       top: "-5%",
-      left: `calc(0% + ${Math.floor(Math.random() * window.innerWidth)}px)`,
+      // Percent of the container width, so it also works before layout
+      left: `${Math.floor(Math.random() * 100)}%`,
       animationDelay: Math.random() * (maxDelay - minDelay) + minDelay + "s",
       animationDuration:
         Math.floor(Math.random() * (maxDuration - minDuration) + minDuration) +
         "s",
-    }));
-    setMeteorStyles(styles);
-  }, [number, minDelay, maxDelay, minDuration, maxDuration, angle]);
+    }))
+  );
 
   return (
     <>

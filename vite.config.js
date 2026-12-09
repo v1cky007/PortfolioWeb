@@ -13,10 +13,14 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
-    minify: "esbuild",
-    esbuild: {
-      drop: ["console", "debugger"],
-      legalComments: "none",
+    rolldownOptions: {
+      output: {
+        // Strip console.* and debugger statements from production builds
+        minify: {
+          compress: { dropConsole: true, dropDebugger: true },
+        },
+        comments: { legal: false },
+      },
     },
   },
 })

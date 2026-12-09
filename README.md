@@ -19,7 +19,7 @@ The portfolio showcases my **projects**, **technical skills**, and **professiona
 - **Fast & secure** — lazy-loaded pages, optimized images, strict security headers (CSP, HSTS)
 - **SEO & PWA** ready
 
-**Built with:** React 19, Vite, Tailwind CSS, GSAP, Lenis (smooth scrolling), Motion, deployed on Vercel.
+**Built with:** React 19, Vite 8, Tailwind CSS, Motion, Lenis (smooth scrolling), deployed on Vercel.
 
 ---
 
@@ -84,7 +84,7 @@ https://portfolio-mauve-two-21.vercel.app/
 ## 🚀 How to Clone & Run This Project Locally
 
 ### Prerequisites
-- Node.js (v18 or higher)
+- Node.js (v20.19+ or v22.12+)
 - npm or yarn
 - Git
 

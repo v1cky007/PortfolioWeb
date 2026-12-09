@@ -1,9 +1,9 @@
-import * as React from "react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, animate, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowUp, Mail } from "lucide-react";
 import { useLenis } from "@/Component/LenisContext";
+import { GithubIcon, LinkedinIcon } from "@/components/ui/brand-icons";
 // Self-hosted footer font (Latin subset). Google Fonts was blocked by the CSP.
 import "@fontsource/plus-jakarta-sans/latin-400.css";
 import "@fontsource/plus-jakarta-sans/latin-500.css";
@@ -11,12 +11,6 @@ import "@fontsource/plus-jakarta-sans/latin-600.css";
 import "@fontsource/plus-jakarta-sans/latin-700.css";
 import "@fontsource/plus-jakarta-sans/latin-800.css";
 import { cn } from "@/lib/utils";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { HiOutlineMail } from "react-icons/hi";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const STYLES = `
 /* The footer is a fixed layer behind the whole page. While it's off-screen,
@@ -147,85 +141,53 @@ const STYLES = `
 }
 `;
 
-// Magnetic Button
-type MagneticButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
-  React.AnchorHTMLAttributes<HTMLAnchorElement> & {
-    as?: React.ElementType;
+// Magnetic button: follows the cursor slightly, springs back on leave.
+// Built with Motion springs (previously GSAP).
+const HOVER_SPRING = { stiffness: 260, damping: 20, mass: 0.6 };
+const RELEASE_SPRING = { stiffness: 180, damping: 9, mass: 0.8 }; // a little bounce, like the old elastic ease
+
+function MagneticButton({ as = "button", className, children, ...props }) {
+  const Tag = as === "a" ? motion.a : motion.button;
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useMotionValue(0);
+  const rotateY = useMotionValue(0);
+  const scale = useMotionValue(1);
+
+  const go = (values, transition) => {
+    animate(x, values.x, transition);
+    animate(y, values.y, transition);
+    animate(rotateX, values.rotateX, transition);
+    animate(rotateY, values.rotateY, transition);
+    animate(scale, values.scale, transition);
   };
 
-const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
-  ({ className, children, as: Component = "button", ...props }, forwardedRef) => {
-    const localRef = useRef<HTMLElement>(null);
+  const canHover = () => window.matchMedia("(hover: hover)").matches;
 
-    useEffect(() => {
-      if (typeof window === "undefined") return;
-      const element = localRef.current;
-      if (!element) return;
-      // No magnetic effect on touch screens (there is no hover to follow)
-      if (window.matchMedia("(hover: none)").matches) return;
+  const onMouseMove = (e) => {
+    if (!canHover()) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = e.clientX - rect.left - rect.width / 2;
+    const dy = e.clientY - rect.top - rect.height / 2;
+    go({ x: dx * 0.4, y: dy * 0.4, rotateX: -dy * 0.15, rotateY: dx * 0.15, scale: 1.05 }, { type: "spring", ...HOVER_SPRING });
+  };
 
-      const ctx = gsap.context(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-          const rect = element.getBoundingClientRect();
-          const h = rect.width / 2;
-          const w = rect.height / 2;
-          const x = e.clientX - rect.left - h;
-          const y = e.clientY - rect.top - w;
+  const onMouseLeave = () => {
+    go({ x: 0, y: 0, rotateX: 0, rotateY: 0, scale: 1 }, { type: "spring", ...RELEASE_SPRING });
+  };
 
-          gsap.to(element, {
-            x: x * 0.4,
-            y: y * 0.4,
-            rotationX: -y * 0.15,
-            rotationY: x * 0.15,
-            scale: 1.05,
-            ease: "power2.out",
-            duration: 0.4,
-            // Replace the previous tween instead of stacking one per mouse event
-            overwrite: "auto",
-          });
-        };
-
-        const handleMouseLeave = () => {
-          gsap.to(element, {
-            x: 0,
-            y: 0,
-            rotationX: 0,
-            rotationY: 0,
-            scale: 1,
-            ease: "elastic.out(1, 0.3)",
-            duration: 1.2,
-            overwrite: "auto",
-          });
-        };
-
-        element.addEventListener("mousemove", handleMouseMove as EventListener);
-        element.addEventListener("mouseleave", handleMouseLeave);
-
-        return () => {
-          element.removeEventListener("mousemove", handleMouseMove as EventListener);
-          element.removeEventListener("mouseleave", handleMouseLeave);
-        };
-      }, element);
-
-      return () => ctx.revert();
-    }, []);
-
-    return (
-      <Component
-        ref={(node: HTMLElement) => {
-          (localRef as React.MutableRefObject<HTMLElement | null>).current = node;
-          if (typeof forwardedRef === "function") forwardedRef(node);
-          else if (forwardedRef) (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
-        }}
-        className={cn("cursor-pointer", className)}
-        {...props}
-      >
-        {children}
-      </Component>
-    );
-  }
-);
-MagneticButton.displayName = "MagneticButton";
+  return (
+    <Tag
+      className={cn("cursor-pointer", className)}
+      style={{ x, y, rotateX, rotateY, scale }}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      {...props}
+    >
+      {children}
+    </Tag>
+  );
+}
 
 // Marquee items
 const MarqueeItem = () => (
@@ -240,11 +202,8 @@ const MarqueeItem = () => (
 );
 
 export function CinematicFooter() {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const giantTextRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const linksRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
+  const wrapperRef = useRef(null);
+  const footerRef = useRef(null);
   const lenis = useLenis();
 
   // Only paint and animate the fixed footer while its reveal area is near the viewport
@@ -263,48 +222,24 @@ export function CinematicFooter() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!wrapperRef.current) return;
+  // Scroll-linked reveal (previously GSAP ScrollTrigger with scrub: 1).
+  // progress 0 = reveal area's top reaches the bottom of the screen,
+  // progress 1 = it fills the screen.
+  const { scrollYProgress } = useScroll({
+    target: wrapperRef,
+    offset: ["start end", "end end"],
+  });
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        giantTextRef.current,
-        { y: "10vh", scale: 0.8, opacity: 0 },
-        {
-          y: "0vh",
-          scale: 1,
-          opacity: 1,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 80%",
-            end: "bottom bottom",
-            scrub: 1,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        [headingRef.current, linksRef.current],
-        { y: 50, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          stagger: 0.15,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 40%",
-            end: "bottom bottom",
-            scrub: 1,
-          },
-        }
-      );
-    }, wrapperRef);
-
-    return () => ctx.revert();
-  }, []);
+  // Giant "VIGNEASH": was start "top 80%" -> progress 0.2
+  const giantY = useTransform(progress, [0.2, 1], ["10vh", "0vh"]);
+  const giantScale = useTransform(progress, [0.2, 1], [0.8, 1]);
+  const giantOpacity = useTransform(progress, [0.2, 1], [0, 1]);
+  // Heading and links: was start "top 40%" -> progress 0.6, links slightly later
+  const headingY = useTransform(progress, [0.6, 1], [50, 0]);
+  const headingOpacity = useTransform(progress, [0.6, 1], [0, 1]);
+  const linksY = useTransform(progress, [0.66, 1], [50, 0]);
+  const linksOpacity = useTransform(progress, [0.66, 1], [0, 1]);
 
   const scrollToTop = () => {
     // Native smooth scroll fights Lenis; go through Lenis when it's running
@@ -334,15 +269,16 @@ export function CinematicFooter() {
           <div className="footer-bg-grid absolute inset-0 z-0 pointer-events-none" />
 
           {/* Giant text */}
-          <div
-            ref={giantTextRef}
+          <motion.div
+            style={{ y: giantY, scale: giantScale, opacity: giantOpacity }}
             className="footer-giant-bg-text absolute -bottom-[5vh] left-1/2 -translate-x-1/2 whitespace-nowrap z-0 pointer-events-none select-none"
+            aria-hidden="true"
           >
             VIGNEASH
-          </div>
+          </motion.div>
 
           {/* Marquee */}
-          <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-[#BF00FF]/10 bg-[var(--theme-bg)]/90 py-4 z-10 -rotate-2 scale-110 shadow-2xl">
+          <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-[#BF00FF]/10 bg-[var(--theme-bg)]/90 py-4 z-10 -rotate-2 scale-110 shadow-2xl" aria-hidden="true">
             <div className="flex w-max animate-footer-scroll-marquee text-xs md:text-sm font-bold tracking-[0.3em] text-muted-foreground uppercase">
               <MarqueeItem />
               <MarqueeItem />
@@ -351,14 +287,14 @@ export function CinematicFooter() {
 
           {/* Center content */}
           <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 mt-20 w-full max-w-5xl mx-auto">
-            <h2
-              ref={headingRef}
+            <motion.h2
+              style={{ y: headingY, opacity: headingOpacity }}
               className="text-5xl md:text-8xl font-black footer-text-glow tracking-tighter mb-12 text-center"
             >
               Let&apos;s Connect
-            </h2>
+            </motion.h2>
 
-            <div ref={linksRef} className="flex flex-col items-center gap-6 w-full">
+            <motion.div style={{ y: linksY, opacity: linksOpacity }} className="flex flex-col items-center gap-6 w-full">
               {/* Social links */}
               <div className="flex flex-wrap justify-center gap-4 w-full">
                 <MagneticButton
@@ -368,7 +304,7 @@ export function CinematicFooter() {
                   rel="noopener noreferrer"
                   className="footer-glass-pill px-8 py-4 rounded-full text-foreground font-bold text-sm md:text-base flex items-center gap-3 group"
                 >
-                  <FaGithub className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <GithubIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                   GitHub
                 </MagneticButton>
 
@@ -379,7 +315,7 @@ export function CinematicFooter() {
                   rel="noopener noreferrer"
                   className="footer-glass-pill px-8 py-4 rounded-full text-foreground font-bold text-sm md:text-base flex items-center gap-3 group"
                 >
-                  <FaLinkedin className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <LinkedinIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                   LinkedIn
                 </MagneticButton>
 
@@ -388,7 +324,7 @@ export function CinematicFooter() {
                   href="mailto:v1gneashm007@gmail.com"
                   className="footer-glass-pill px-8 py-4 rounded-full text-foreground font-bold text-sm md:text-base flex items-center gap-3 group"
                 >
-                  <HiOutlineMail className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <Mail className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                   Email
                 </MagneticButton>
               </div>
@@ -420,7 +356,7 @@ export function CinematicFooter() {
                   Projects
                 </MagneticButton>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Bottom bar */}
@@ -431,19 +367,19 @@ export function CinematicFooter() {
 
             <div className="footer-glass-pill px-6 py-3 rounded-full flex items-center gap-2 order-1 md:order-2 cursor-default border-[#BF00FF]/10">
               <span className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest">Crafted with</span>
-              <span className="animate-footer-heartbeat text-sm md:text-base text-[#BF00FF]">♥</span>
+              <span className="animate-footer-heartbeat text-sm md:text-base text-[#BF00FF]" aria-label="love">♥</span>
               <span className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest">by</span>
               <span className="text-foreground font-black text-xs md:text-sm tracking-normal ml-1">M. Vigneash</span>
             </div>
 
             <MagneticButton
               as="button"
+              type="button"
               onClick={scrollToTop}
+              aria-label="Back to top"
               className="w-12 h-12 rounded-full footer-glass-pill flex items-center justify-center text-muted-foreground hover:text-foreground group order-3"
             >
-              <svg className="w-5 h-5 transform group-hover:-translate-y-1.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-              </svg>
+              <ArrowUp className="w-5 h-5 group-hover:-translate-y-1.5 transition-transform duration-300" />
             </MagneticButton>
           </div>
         </footer>
