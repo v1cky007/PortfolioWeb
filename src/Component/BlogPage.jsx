@@ -6,6 +6,7 @@ import { useBlogPosts } from "@/hooks/useBlogPosts";
 import { allTags } from "@/lib/posts";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import logo from "@/assets/logo.png";
+import { readableAccent } from "@/lib/utils";
 
 const formatDate = (dateStr) => {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -33,7 +34,7 @@ const FeaturedPost = ({ post }) => {
               className="text-[11px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full"
               style={{
                 backgroundColor: `${np.categoryColor}12`,
-                color: np.categoryColor,
+                color: readableAccent(np.categoryColor),
               }}
             >
               {np.category}
@@ -104,7 +105,7 @@ const PostRow = ({ post }) => {
             className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider"
             style={{
               backgroundColor: `${np.categoryColor}12`,
-              color: np.categoryColor,
+              color: readableAccent(np.categoryColor),
             }}
           >
             {np.category}
@@ -168,7 +169,7 @@ const BlogPage = () => {
             <Link to="/" className="text-sm text-themed-muted hover:text-themed transition-colors">
               Home
             </Link>
-            <Link to="/blog" className="text-sm font-medium text-[#BF00FF]">
+            <Link to="/blog" className="text-sm font-medium text-[#9a00cc] dark:text-[#d580ff]" aria-current="page">
               Blog
             </Link>
             <ThemeToggle />
@@ -207,7 +208,7 @@ const BlogPage = () => {
                       aria-pressed={!activeTag}
                       className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                         !activeTag
-                          ? "bg-[#BF00FF] border-[#BF00FF] text-white"
+                          ? "bg-[#9a00cc] border-[#9a00cc] text-[#fff]"
                           : "border-[#BF00FF]/20 text-themed-secondary hover:border-[#BF00FF]/50"
                       }`}
                     >
@@ -221,7 +222,7 @@ const BlogPage = () => {
                         aria-pressed={activeTag === tag}
                         className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                           activeTag === tag
-                            ? "bg-[#BF00FF] border-[#BF00FF] text-white"
+                            ? "bg-[#9a00cc] border-[#9a00cc] text-[#fff]"
                             : "border-[#BF00FF]/20 text-themed-secondary hover:border-[#BF00FF]/50"
                         }`}
                       >

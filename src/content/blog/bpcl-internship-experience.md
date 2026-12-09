@@ -7,7 +7,6 @@ categoryColor: "#FF6B35"
 tags: ["Internship","Enterprise Software","Career"]
 image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&h=400&fit=crop"
 featured: false
-author: {"name":"M. Vigneash","avatar":"/Profile.jpeg"}
 ---
 
 When I got the opportunity to intern at **Bharat Petroleum Corporation Limited (BPCL)**, I knew it would be different from a typical software company internship. BPCL is one of India's largest oil and gas companies, and their IT infrastructure supports millions of transactions daily across refineries, fuel stations, and corporate offices. Here's what the experience was actually like.

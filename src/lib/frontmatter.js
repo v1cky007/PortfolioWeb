@@ -17,7 +17,7 @@
 //   ---
 // Values are either plain text or JSON (quoted strings, lists, true/false).
 
-export const DEFAULT_AUTHOR = { name: "M. Vigneash", avatar: "/Profile.jpeg" };
+export const DEFAULT_AUTHOR = { name: "M. Vigneash", avatar: "/avatar.jpg" };
 const WORDS_PER_MINUTE = 200;
 
 function parseValue(raw) {

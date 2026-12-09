@@ -75,6 +75,7 @@ const Hero = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="text-themed-muted hover:text-white text-xl transition"
+              aria-label="GitHub profile"
             >
               <GithubIcon />
             </a>
@@ -83,15 +84,17 @@ const Hero = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="text-themed-muted hover:text-[#0e76a8] text-xl transition"
+              aria-label="LinkedIn profile"
             >
               <LinkedinIcon />
             </a>
             <a
               href="mailto:v1gneashm007@gmail.com"
               className="text-themed-muted hover:text-[#EA4335] text-xl transition"
+              aria-label="Send me an email"
               data-lenis-prevent
             >
-              <Mail size="1em" />
+              <Mail size="1em" aria-hidden="true" />
             </a>
           </div>
         </div>

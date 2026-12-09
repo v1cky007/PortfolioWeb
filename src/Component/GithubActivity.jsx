@@ -118,7 +118,7 @@ const GithubActivity = () => {
             href={PROFILE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#BF00FF] hover:gap-3 transition-all"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#9a00cc] dark:text-[#d580ff] hover:gap-3 transition-all"
           >
             <GithubIcon size={16} /> View profile <ArrowRight size={14} aria-hidden="true" />
           </a>

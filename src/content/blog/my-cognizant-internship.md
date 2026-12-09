@@ -7,7 +7,6 @@ categoryColor: "#BF00FF"
 tags: ["Internship","Career"]
 image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=400&fit=crop"
 featured: true
-author: {"name":"M. Vigneash","avatar":"/Profile.jpeg"}
 ---
 
 Getting selected for the Cognizant GenC Next program was a milestone in my journey as a computer science student. Over the past five months, I've grown technically, professionally, and personally in ways I didn't expect. Here's an honest look at what it was really like.

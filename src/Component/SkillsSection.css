@@ -102,7 +102,7 @@
 
 .category-btn.active {
   background-color: #9a00cc;
-  color: black;
+  color: #fff; /* was black: 3.24:1, now 6.4:1 */
 }
 
 .category-btn:hover {
@@ -330,4 +330,4 @@ html:not(.dark) .skill-percent { color: #BF00FF !important; }
 html:not(.dark) .skill-bar-bg { background-color: #e9ecef !important; }
 html:not(.dark) .skill-card { border-color: #e0e0e0 !important; background-color: transparent !important; }
 html:not(.dark) .category-btn { color: #666 !important; border-color: #e0e0e0 !important; }
-html:not(.dark) .category-btn.active { background-color: #BF00FF !important; color: #fff !important; border-color: #BF00FF !important; }
+html:not(.dark) .category-btn.active { background-color: #9a00cc !important; color: #fff !important; border-color: #9a00cc !important; }

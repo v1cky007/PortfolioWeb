@@ -34,7 +34,7 @@ class ErrorBoundary extends React.Component {
             </p>
             <button
               onClick={this.handleReset}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#BF00FF] text-white font-semibold text-sm hover:bg-[#a000e6] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#9a00cc] text-[#fff] font-semibold text-sm hover:bg-[#8400b0] transition-colors"
             >
               <RefreshCw size={16} />
               Reload Page

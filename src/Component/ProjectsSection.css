@@ -980,7 +980,7 @@
 
 /* Light Mode Overrides */
 html:not(.dark) .projects-heading { color: #1a1a2e !important; }
-html:not(.dark) .projects-subtext { color: #888 !important; }
+html:not(.dark) .projects-subtext { color: #555 !important; }
 html:not(.dark) .project-title { color: #1a1a2e !important; }
 html:not(.dark) .project-description { color: #666 !important; }
 html:not(.dark) .project-card:hover .project-description { color: #444 !important; }
@@ -1011,3 +1011,20 @@ html:not(.dark) .modal-badge--status { color: #BF00FF !important; }
 html:not(.dark) .modal-badge--year { color: #888 !important; }
 html:not(.dark) .modal-close-btn { color: #666 !important; }
 html:not(.dark) .modal-close-btn:hover { color: #1a1a2e !important; }
+
+/* Accessibility: readable tag colour (was #BF00FF on dark purple, 4.06:1) */
+.dark .project-tag { color: #d580ff; }
+html:not(.dark) .project-tag { color: #8a00b8; }
+
+/* Project title is a button (opens the details) but looks like a heading */
+.project-title-btn {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.project-title-btn:focus-visible {
+  outline: 2px solid #BF00FF;
+  outline-offset: 3px;
+  border-radius: 4px;
+}

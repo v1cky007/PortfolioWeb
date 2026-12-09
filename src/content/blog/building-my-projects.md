@@ -7,7 +7,6 @@ categoryColor: "#00D4AA"
 tags: ["Full-Stack","React","Projects","Architecture"]
 image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop"
 featured: false
-author: {"name":"M. Vigneash","avatar":"/Profile.jpeg"}
 ---
 
 Projects are where you learn the most. Over the past year, I built three full-stack applications that each taught me something different about software architecture, user experience, and real-world problem solving. Here's the story behind each one.

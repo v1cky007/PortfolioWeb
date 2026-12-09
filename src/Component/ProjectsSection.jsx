@@ -90,7 +90,7 @@ const projects = [
     ],
     challenges:
       "Integrating Stripe webhooks for reliable payment confirmation required careful error handling and idempotency. Building a real-time order tracking system with status updates involved WebSocket connections alongside the REST API.",
-    demoUrl: "#",
+    demoUrl: "", // no live demo yet
     githubUrl: "https://github.com/v1cky007/GroceryStore",
     status: "Completed",
     year: "2024",
@@ -224,11 +224,13 @@ const ProjectModal = ({ project, onClose }) => {
               <span>Source Code</span>
               <IconArrowUpRight />
             </a>
-            <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="modal-link-btn modal-link-btn--primary">
-              <ExternalLink size={16} />
-              <span>Live Demo</span>
-              <IconArrowUpRight />
-            </a>
+            {project.demoUrl && (
+              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="modal-link-btn modal-link-btn--primary">
+                <ExternalLink size={16} />
+                <span>Live Demo</span>
+                <IconArrowUpRight />
+              </a>
+            )}
           </div>
 
           {/* Overview */}
@@ -334,7 +336,7 @@ export const ProjectsSection = () => {
               onClick={() => setActiveFilter(tag)}
               className={`px-3 py-1.5 text-xs rounded-full border transition-all duration-200 ${
                 activeFilter === tag
-                  ? "bg-[#BF00FF] text-white border-[#BF00FF]"
+                  ? "bg-[#9a00cc] text-[#fff] border-[#9a00cc]"
                   : "bg-transparent text-gray-400 border-white/10 hover:border-[#BF00FF]/40 hover:text-white"
               }`}
             >
@@ -349,11 +351,6 @@ export const ProjectsSection = () => {
               key={project.id}
               className="project-card"
               onClick={() => setSelectedProject(project)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setSelectedProject(project);
-              }}
             >
               <div className="project-image-container">
                 <img src={project.image} alt={`${project.title} - ${project.description.split('.')[0]}`} loading="lazy" decoding="async" />
@@ -372,23 +369,40 @@ export const ProjectsSection = () => {
                     </span>
                   ))}
                 </div>
-                <h3 className="project-title">{project.title}</h3>
+                <h3 className="project-title">
+                  {/* The title is the keyboard/screen-reader way to open the details */}
+                  <button
+                    type="button"
+                    className="project-title-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedProject(project);
+                    }}
+                    aria-haspopup="dialog"
+                  >
+                    {project.title}
+                  </button>
+                </h3>
                 <p className="project-description">{project.description}</p>
                 <div className="project-links">
-                  <a
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <ExternalLink size={20} />
-                  </a>
+                  {project.demoUrl && (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-link"
+                      aria-label={`${project.title} live demo`}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <ExternalLink size={20} aria-hidden="true" />
+                    </a>
+                  )}
                   <a
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="project-link"
+                    aria-label={`${project.title} source code on GitHub`}
                     onClick={(e) => e.stopPropagation()}
                   >
                     <GithubIcon size={20} />

@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, Calendar, Share2, Tag } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useBlogPost, useBlogPosts } from "@/hooks/useBlogPosts";
 import logo from "@/assets/logo.png";
+import { readableAccent } from "@/lib/utils";
 import { highlightCode } from "@/lib/highlight";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -70,38 +71,65 @@ const BlogPost = () => {
     let inCodeBlock = false;
     let codeLines = [];
     let codeLanguage = "";
+    // Consecutive "- " or "1. " lines are grouped into one real <ul>/<ol>
+    let list = null; // { type: "ul" | "ol", items: [], key }
+
+    const flushList = () => {
+      if (!list) return;
+      const ListTag = list.type;
+      elements.push(
+        <ListTag
+          key={`list-${list.key}`}
+          className={`ml-4 mb-3 ${list.type === "ul" ? "list-disc" : "list-decimal"} marker:text-[#BF00FF]/60`}
+        >
+          {list.items.map((item, j) => (
+            <li key={j} className="text-themed-secondary text-[15px] leading-[1.8] mb-1">
+              {renderInline(item)}
+            </li>
+          ))}
+        </ListTag>
+      );
+      list = null;
+    };
+
+    const addListItem = (type, text, i) => {
+      if (list && list.type !== type) flushList();
+      if (!list) list = { type, items: [], key: i };
+      list.items.push(text);
+    };
 
     lines.forEach((line, i) => {
       if (line.startsWith("```")) {
         if (inCodeBlock) {
+          const code = codeLines.join("\n"); // captured now, so Copy copies this block
+          const html = highlightCode(code, codeLanguage.toLowerCase());
           elements.push(
             <div key={`code-${i}`} className="my-6 rounded-xl overflow-hidden border border-[#BF00FF]/10">
               <div className="flex items-center justify-between px-4 py-2.5 bg-[#BF00FF]/[0.04] border-b border-[#BF00FF]/10">
-                <span className="text-[11px] text-[#BF00FF]/60 font-mono uppercase tracking-wider">{codeLanguage}</span>
+                <span className="text-[11px] text-[#8a00b8] dark:text-[#d580ff] font-mono uppercase tracking-wider">{codeLanguage}</span>
                 <button
-                  onClick={() => navigator.clipboard.writeText(codeLines.join("\n"))}
+                  type="button"
+                  onClick={() => navigator.clipboard.writeText(code)}
                   className="text-[10px] text-themed-muted hover:text-[#BF00FF] transition-colors font-mono"
+                  aria-label={`Copy ${codeLanguage} code`}
                 >
                   Copy
                 </button>
               </div>
               <pre className="p-5 overflow-x-auto text-[13px] leading-relaxed">
-                {(() => {
-                  const code = codeLines.join("\n");
-                  const html = highlightCode(code, codeLanguage.toLowerCase());
-                  // highlight.js escapes the code, so its HTML output is safe to insert
-                  return html ? (
-                    <code className="hljs text-themed-secondary" dangerouslySetInnerHTML={{ __html: html }} />
-                  ) : (
-                    <code className="text-themed-secondary">{code}</code>
-                  );
-                })()}
+                {/* highlight.js escapes the code, so its HTML output is safe to insert */}
+                {html ? (
+                  <code className="hljs text-themed-secondary" dangerouslySetInnerHTML={{ __html: html }} />
+                ) : (
+                  <code className="text-themed-secondary">{code}</code>
+                )}
               </pre>
             </div>
           );
           codeLines = [];
           inCodeBlock = false;
         } else {
+          flushList();
           inCodeBlock = true;
           codeLanguage = line.replace("```", "").trim() || "code";
         }
@@ -113,10 +141,20 @@ const BlogPost = () => {
         return;
       }
 
+      if (line.startsWith("- ")) {
+        addListItem("ul", line.slice(2), i);
+        return;
+      }
+      if (/^\d+\.\s/.test(line)) {
+        addListItem("ol", line.replace(/^\d+\.\s*/, ""), i);
+        return;
+      }
+      flushList();
+
       if (line.startsWith("## ")) {
         elements.push(
           <h2 key={i} className="text-2xl font-bold text-themed mt-12 mb-4 flex items-center gap-2">
-            <span className="w-1 h-6 rounded-full bg-[#BF00FF]" />
+            <span className="w-1 h-6 rounded-full bg-[#BF00FF]" aria-hidden="true" />
             {line.replace("## ", "")}
           </h2>
         );
@@ -126,24 +164,12 @@ const BlogPost = () => {
             {line.replace("### ", "")}
           </h3>
         );
-      } else if (line.startsWith("- ")) {
-        elements.push(
-          <li key={i} className="text-themed-secondary text-[15px] leading-[1.8] ml-4 mb-1 list-disc marker:text-[#BF00FF]/40">
-            {renderInline(line.replace("- ", ""))}
-          </li>
-        );
-      } else if (/^\d+\./.test(line)) {
-        elements.push(
-          <li key={i} className="text-themed-secondary text-[15px] leading-[1.8] ml-4 mb-1 list-decimal marker:text-[#BF00FF]/40">
-            {renderInline(line.replace(/^\d+\.\s*/, ""))}
-          </li>
-        );
       } else if (line.startsWith("---")) {
         elements.push(
           <hr key={i} className="my-8 border-none h-px bg-gradient-to-r from-transparent via-[#BF00FF]/20 to-transparent" />
         );
       } else if (line.trim() === "") {
-        elements.push(<div key={i} className="h-3" />);
+        elements.push(<div key={i} className="h-3" aria-hidden="true" />);
       } else {
         elements.push(
           <p key={i} className="text-themed-secondary text-[15px] leading-[1.8] mb-3">
@@ -153,6 +179,7 @@ const BlogPost = () => {
       }
     });
 
+    flushList();
     return elements;
   };
 
@@ -217,7 +244,7 @@ const BlogPost = () => {
             <Link to="/" className="text-sm text-themed-muted hover:text-themed transition-colors">
               Home
             </Link>
-            <Link to="/blog" className="text-sm text-[#BF00FF]">
+            <Link to="/blog" className="text-sm text-[#9a00cc] dark:text-[#d580ff]">
               Blog
             </Link>
             <ThemeToggle />
@@ -241,7 +268,7 @@ const BlogPost = () => {
                 className="text-[11px] font-semibold uppercase tracking-[0.15em] px-2.5 py-1 rounded-full"
                 style={{
                   backgroundColor: `${post.categoryColor}12`,
-                  color: post.categoryColor,
+                  color: readableAccent(post.categoryColor),
                 }}
               >
                 {post.category}
@@ -292,7 +319,7 @@ const BlogPost = () => {
                 <Link
                   key={tag}
                   to={`/blog?tag=${encodeURIComponent(tag)}`}
-                  className="text-[10px] px-2 py-0.5 rounded-full bg-[#BF00FF]/10 text-[#BF00FF]/80 border border-[#BF00FF]/15 hover:bg-[#BF00FF]/20 hover:text-[#BF00FF] transition-colors"
+                  className="text-[10px] px-2 py-0.5 rounded-full bg-[#BF00FF]/10 text-[#8a00b8] dark:text-[#d580ff] border border-[#BF00FF]/15 hover:bg-[#BF00FF]/20 transition-colors"
                 >
                   {tag}
                 </Link>
@@ -317,10 +344,10 @@ const BlogPost = () => {
                   Cybersecurity enthusiast & Full-Stack Developer. Writing about security, development, and everything in between.
                 </p>
                 <div className="flex items-center gap-3 mt-3">
-                  <Link to="/" className="text-[11px] text-[#BF00FF] hover:underline">
+                  <Link to="/" className="text-[11px] text-[#8a00b8] dark:text-[#d580ff] hover:underline">
                     Portfolio
                   </Link>
-                  <Link to="/blog" className="text-[11px] text-[#BF00FF] hover:underline">
+                  <Link to="/blog" className="text-[11px] text-[#8a00b8] dark:text-[#d580ff] hover:underline">
                     More articles
                   </Link>
                 </div>

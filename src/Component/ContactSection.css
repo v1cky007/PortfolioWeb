@@ -341,3 +341,8 @@
     font-size: 0.85rem;
   }
 }
+
+/* Accessibility: light-mode contrast (was #ccc on white, 1.6:1) */
+html:not(.dark) .contact-subtext { color: #555; }
+html:not(.dark) .contact-subtext:hover { color: #1a1a2e; }
+html:not(.dark) .contact-info-value a { color: #444; }
