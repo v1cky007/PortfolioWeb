@@ -11,6 +11,18 @@ The portfolio showcases my **projects**, **technical skills**, and **professiona
 
 ---
 
+## ✨ Site Features
+
+- **Home** — hero, about, experience, skills, and projects sections with smooth scrolling and dark/light theme toggle
+- **Blog** (`/blog`) — articles built into the site (see [Adding a blog post](#-adding-a-blog-post))
+- **Contact form** — powered by EmailJS, sends messages directly to your inbox
+- **Fast & secure** — lazy-loaded pages, optimized images, strict security headers (CSP, HSTS)
+- **SEO & PWA** ready
+
+**Built with:** React 19, Vite, Tailwind CSS, GSAP, Lenis (smooth scrolling), Motion, deployed on Vercel.
+
+---
+
 ## 🛠️ Skills & Technologies
 
 ### Core Skills
@@ -72,7 +84,7 @@ https://portfolio-mauve-two-21.vercel.app/
 ## 🚀 How to Clone & Run This Project Locally
 
 ### Prerequisites
-- Node.js (v16 or higher)
+- Node.js (v18 or higher)
 - npm or yarn
 - Git
 
@@ -103,16 +115,17 @@ or
 yarn install
 ```
 
-7. Start the development server:
+7. Create a `.env` file in the project root by copying `.env.example`, then fill in your own EmailJS keys (only needed for the contact form; everything else works without it):
+```bash
+cp .env.example .env
+```
+
+8. Start the development server:
 ```bash
 npm run dev
 ```
-or
-```bash
-npm start
-```
 
-8. Open your browser and visit:
+9. Open your browser and visit:
 ```
 http://localhost:5173
 ```
@@ -120,11 +133,17 @@ http://localhost:5173
 
 ---
 
+## 📝 Adding a Blog Post
+
+Blog posts live in [`src/Component/blogData.js`](src/Component/blogData.js). To add one, copy an existing entry in that file, give it a new unique `id` (this becomes the URL, e.g. `/blog/my-new-post`), update the title, date, content and other fields, then commit and push. Vercel redeploys the site automatically.
+
+---
+
 ## 📬 Contact & Social Links
 
 - **Portfolio:** https://portfolio-mauve-two-21.vercel.app/
-- **GitHub:** https://github.com/
-- **LinkedIn:** https://linkedin.com/
+- **GitHub:** https://github.com/v1cky007
+- **LinkedIn:** https://www.linkedin.com/in/m-vigneash-5aa770299
 - **Email:** Available on portfolio contact section
 
 ---
