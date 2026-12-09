@@ -4,6 +4,7 @@ import { ArrowRight, Clock, Calendar, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useBlogPosts } from "@/hooks/useBlogPosts";
 import { allTags } from "@/lib/posts";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import logo from "@/assets/logo.png";
 
 const formatDate = (dateStr) => {
@@ -136,6 +137,7 @@ const EmptyState = () => (
 
 /* ---- Blog Page ---- */
 const BlogPage = () => {
+  useDocumentTitle("Blog | M. Vigneash");
   const { posts, loading } = useBlogPosts();
   // The selected tag lives in the URL (/blog?tag=Career) so filters can be shared
   const [searchParams, setSearchParams] = useSearchParams();

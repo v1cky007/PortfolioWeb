@@ -19,6 +19,7 @@ import SplashScreen from './Component/SplashScreen';
 import ErrorBoundary from './Component/ErrorBoundary';
 import NotFound from './Component/NotFound';
 import SectionDivider from './Component/SectionDivider';
+import { useDocumentTitle } from './hooks/useDocumentTitle';
 
 // Blog pages load only when visited, so the home page downloads less JavaScript.
 const BlogPage = lazy(() => import('./Component/BlogPage'));
@@ -66,6 +67,7 @@ function createNativeScroller(smooth) {
 }
 
 function PortfolioPage() {
+  useDocumentTitle(null); // default site title
   // Reduced motion: plain native scrolling, available on the first render.
   const [lenis, setLenis] = useState(() =>
     prefersReducedMotion() ? createNativeScroller(false) : null

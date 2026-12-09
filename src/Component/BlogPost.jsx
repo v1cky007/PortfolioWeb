@@ -5,6 +5,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useBlogPost, useBlogPosts } from "@/hooks/useBlogPosts";
 import logo from "@/assets/logo.png";
 import { highlightCode } from "@/lib/highlight";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const BlogPost = () => {
   const { id } = useParams();
@@ -12,6 +13,7 @@ const BlogPost = () => {
   const { post: rawPost, loading } = useBlogPost(id);
   const { posts: allRawPosts } = useBlogPosts();
   const post = rawPost;
+  useDocumentTitle(post ? `${post.title} | M. Vigneash` : null);
   const allPosts = allRawPosts;
   const [readingProgress, setReadingProgress] = useState(0);
 

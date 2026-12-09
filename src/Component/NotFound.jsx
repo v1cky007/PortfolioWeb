@@ -1,7 +1,9 @@
 import React from "react";
 import { Home } from "lucide-react";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const NotFound = () => {
+  useDocumentTitle("Page not found | M. Vigneash");
   return (
     <div className="min-h-screen section-dark flex items-center justify-center px-4">
       <div className="text-center">
