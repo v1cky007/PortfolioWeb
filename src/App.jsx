@@ -1,5 +1,6 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import './index.css';
 import './theme.css';
 import LandingPage from './Component/LandingPage';
@@ -142,6 +143,8 @@ function App() {
         </Routes>
         </Suspense>
       </BrowserRouter>
+      {/* Privacy-friendly page-view stats (no cookies). Enable "Web Analytics" in the Vercel dashboard. */}
+      <Analytics />
     </ErrorBoundary>
   );
 }
