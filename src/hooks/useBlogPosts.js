@@ -1,15 +1,14 @@
-import blogData from "@/Component/blogData";
+import { posts } from "@/lib/posts";
 
-// Blog posts are built into the site (src/Component/blogData.js).
-// To add or edit a post, edit that file and redeploy.
+// Blog posts are Markdown files in src/content/blog/ (see src/lib/posts.js).
 
-/** All blog posts. */
+/** All blog posts, newest first. */
 export function useBlogPosts() {
-  return { posts: blogData, loading: false };
+  return { posts, loading: false };
 }
 
 /** A single blog post by id, or null if it doesn't exist. */
 export function useBlogPost(postId) {
-  const post = postId ? blogData.find((p) => p.id === postId) || null : null;
+  const post = postId ? posts.find((p) => p.id === postId) || null : null;
   return { post, loading: false };
 }

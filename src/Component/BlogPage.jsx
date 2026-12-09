@@ -1,8 +1,9 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, Eye, Clock, Calendar } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowRight, Clock, Calendar, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useBlogPosts } from "@/hooks/useBlogPosts";
+import { allTags } from "@/lib/posts";
 import logo from "@/assets/logo.png";
 
 const formatDate = (dateStr) => {
@@ -13,28 +14,9 @@ const formatDate = (dateStr) => {
   });
 };
 
-// Normalize post fields (accepts both snake_case and camelCase names)
-function normalizePost(p) {
-  return {
-    id: p.id,
-    title: p.title,
-    excerpt: p.excerpt,
-    content: p.content,
-    category: p.category,
-    categoryColor: p.category_color || p.categoryColor,
-    image: p.image,
-    date: p.date || p.created_at,
-    readTime: p.read_time || p.readTime,
-    views: p.views || 0,
-    featured: p.featured,
-    tags: p.tags || [],
-    author: p.author || { name: "M. Vigneash", avatar: "/Profile.jpeg" },
-  };
-}
-
 /* ---- Featured Post ---- */
 const FeaturedPost = ({ post }) => {
-  const np = normalizePost(post);
+  const np = post;
   return (
     <Link
       to={`/blog/${np.id}`}
@@ -81,11 +63,6 @@ const FeaturedPost = ({ post }) => {
                     <Clock size={10} />
                     {np.readTime}
                   </span>
-                  <span className="w-0.5 h-0.5 rounded-full bg-[#BF00FF]/40" />
-                  <span className="flex items-center gap-1">
-                    <Eye size={10} />
-                    {np.views}
-                  </span>
                 </div>
               </div>
             </div>
@@ -109,39 +86,9 @@ const FeaturedPost = ({ post }) => {
   );
 };
 
-/* ---- Most Read Card ---- */
-const MostReadCard = ({ post, rank }) => {
-  const np = normalizePost(post);
-  return (
-    <Link
-      to={`/blog/${np.id}`}
-      className="group flex items-start gap-4 p-5 rounded-xl border border-[#BF00FF]/[0.08] bg-[#BF00FF]/[0.02] hover:border-[#BF00FF]/25 hover:bg-[#BF00FF]/[0.04] transition-all duration-300"
-    >
-      <span className="text-3xl sm:text-4xl font-black leading-none mt-0.5 select-none bg-gradient-to-b from-[#BF00FF]/20 to-transparent bg-clip-text text-transparent">
-        {rank}
-      </span>
-      <div className="flex-1 min-w-0">
-        <h3 className="text-themed font-semibold text-sm sm:text-[15px] leading-snug mb-2 group-hover:text-[#BF00FF] transition-colors line-clamp-2">
-          {np.title}
-        </h3>
-        <div className="flex items-center gap-3 text-[11px] text-themed-muted">
-          <span className="flex items-center gap-1">
-            <Eye size={10} />
-            {np.views}
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock size={10} />
-            {np.readTime}
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
 /* ---- All Posts Row ---- */
 const PostRow = ({ post }) => {
-  const np = normalizePost(post);
+  const np = post;
   return (
     <Link
       to={`/blog/${np.id}`}
@@ -164,11 +111,6 @@ const PostRow = ({ post }) => {
           <span>{formatDate(np.date)}</span>
           <span className="w-0.5 h-0.5 rounded-full bg-[#BF00FF]/30" />
           <span>{np.readTime}</span>
-          <span className="w-0.5 h-0.5 rounded-full bg-[#BF00FF]/30" />
-          <span className="flex items-center gap-0.5">
-            <Eye size={9} />
-            {np.views}
-          </span>
         </div>
       </div>
       <ArrowRight
@@ -194,11 +136,16 @@ const EmptyState = () => (
 
 /* ---- Blog Page ---- */
 const BlogPage = () => {
-  const { posts: rawPosts, loading } = useBlogPosts();
-  const posts = rawPosts.map(normalizePost);
-  const featured = posts.find((p) => p.featured);
-  const mostRead = [...posts].sort((a, b) => b.views - a.views).slice(0, 3);
-  const allPosts = posts;
+  const { posts, loading } = useBlogPosts();
+  // The selected tag lives in the URL (/blog?tag=Career) so filters can be shared
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTag = allTags.includes(searchParams.get("tag")) ? searchParams.get("tag") : null;
+  const featured = activeTag ? null : posts.find((p) => p.featured);
+  const allPosts = activeTag ? posts.filter((p) => p.tags.includes(activeTag)) : posts;
+
+  const selectTag = (tag) => {
+    setSearchParams(tag && tag !== activeTag ? { tag } : {}, { replace: true });
+  };
 
   if (loading) {
     return (
@@ -240,7 +187,7 @@ const BlogPage = () => {
             </p>
           </header>
 
-          {allPosts.length === 0 ? (
+          {posts.length === 0 ? (
             <EmptyState />
           ) : (
             <>
@@ -249,17 +196,35 @@ const BlogPage = () => {
                   <FeaturedPost post={featured} />
                 </section>
               )}
-              {mostRead.length > 0 && (
-                <section className="mb-16">
-                  <div className="flex items-center gap-4 mb-6">
-                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BF00FF]">
-                      Most Read
-                    </h2>
-                    <div className="flex-1 h-px bg-gradient-to-r from-[#BF00FF]/15 to-transparent" />
-                  </div>
-                  <div className="grid sm:grid-cols-3 gap-3">
-                    {mostRead.map((post, i) => (
-                      <MostReadCard key={post.id} post={post} rank={i + 1} />
+              {allTags.length > 0 && (
+                <section className="mb-10" aria-label="Filter articles by tag">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => selectTag(null)}
+                      aria-pressed={!activeTag}
+                      className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                        !activeTag
+                          ? "bg-[#BF00FF] border-[#BF00FF] text-white"
+                          : "border-[#BF00FF]/20 text-themed-secondary hover:border-[#BF00FF]/50"
+                      }`}
+                    >
+                      All
+                    </button>
+                    {allTags.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => selectTag(tag)}
+                        aria-pressed={activeTag === tag}
+                        className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                          activeTag === tag
+                            ? "bg-[#BF00FF] border-[#BF00FF] text-white"
+                            : "border-[#BF00FF]/20 text-themed-secondary hover:border-[#BF00FF]/50"
+                        }`}
+                      >
+                        {tag}
+                      </button>
                     ))}
                   </div>
                 </section>
@@ -267,8 +232,18 @@ const BlogPage = () => {
               <section>
                 <div className="flex items-center gap-4 mb-2">
                   <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BF00FF]">
-                    All Articles
+                    {activeTag ? `Tagged “${activeTag}”` : "All Articles"}
                   </h2>
+                  {activeTag && (
+                    <button
+                      type="button"
+                      onClick={() => selectTag(null)}
+                      className="flex items-center gap-1 text-[11px] text-themed-muted hover:text-[#BF00FF]"
+                      aria-label="Clear tag filter"
+                    >
+                      <X size={11} /> Clear
+                    </button>
+                  )}
                   <div className="flex-1 h-px bg-gradient-to-r from-[#BF00FF]/15 to-transparent" />
                   <span className="text-xs text-themed-muted">
                     {allPosts.length} post{allPosts.length !== 1 ? "s" : ""}

@@ -1,37 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Eye, Clock, Calendar, Share2, Tag } from "lucide-react";
+import { ArrowLeft, Clock, Calendar, Share2, Tag } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useBlogPost, useBlogPosts } from "@/hooks/useBlogPosts";
 import logo from "@/assets/logo.png";
-
-// Normalize post fields
-function normalizePost(p) {
-  if (!p) return null;
-  return {
-    id: p.id,
-    title: p.title,
-    excerpt: p.excerpt,
-    content: p.content,
-    category: p.category,
-    categoryColor: p.category_color || p.categoryColor,
-    image: p.image,
-    date: p.date || p.created_at,
-    readTime: p.read_time || p.readTime,
-    views: p.views || 0,
-    featured: p.featured,
-    tags: p.tags || [],
-    author: p.author || { name: "M. Vigneash", avatar: "/Profile.jpeg" },
-  };
-}
+import { highlightCode } from "@/lib/highlight";
 
 const BlogPost = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { post: rawPost, loading } = useBlogPost(id);
   const { posts: allRawPosts } = useBlogPosts();
-  const post = normalizePost(rawPost);
-  const allPosts = allRawPosts.map(normalizePost);
+  const post = rawPost;
+  const allPosts = allRawPosts;
   const [readingProgress, setReadingProgress] = useState(0);
 
 
@@ -103,7 +84,16 @@ const BlogPost = () => {
                 </button>
               </div>
               <pre className="p-5 overflow-x-auto text-[13px] leading-relaxed">
-                <code className="text-themed-secondary">{codeLines.join("\n")}</code>
+                {(() => {
+                  const code = codeLines.join("\n");
+                  const html = highlightCode(code, codeLanguage.toLowerCase());
+                  // highlight.js escapes the code, so its HTML output is safe to insert
+                  return html ? (
+                    <code className="hljs text-themed-secondary" dangerouslySetInnerHTML={{ __html: html }} />
+                  ) : (
+                    <code className="text-themed-secondary">{code}</code>
+                  );
+                })()}
               </pre>
             </div>
           );
@@ -165,8 +155,25 @@ const BlogPost = () => {
   };
 
   const renderInline = (text) => {
-    const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+    const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
     return parts.map((part, i) => {
+      // [link text](url): only http(s), mailto and site-relative links
+      const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+      if (link) {
+        const [, label, href] = link;
+        if (!/^(https?:\/\/|mailto:|\/)/i.test(href)) return label;
+        const external = /^https?:\/\//i.test(href);
+        return (
+          <a
+            key={i}
+            href={href}
+            className="text-[#BF00FF] underline underline-offset-2 hover:opacity-80"
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {label}
+          </a>
+        );
+      }
       if (part.startsWith("`") && part.endsWith("`")) {
         return (
           <code key={i} className="px-1.5 py-0.5 rounded bg-[#BF00FF]/10 text-[#BF00FF] text-[13px] font-mono">
@@ -274,23 +281,19 @@ const BlogPost = () => {
                     <Clock size={10} />
                     {post.readTime}
                   </span>
-                  <span className="w-0.5 h-0.5 rounded-full bg-[#BF00FF]/40" />
-                  <span className="flex items-center gap-1">
-                    <Eye size={10} />
-                    {post.views}
-                  </span>
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <Tag size={11} className="text-themed-muted" />
-              {(Array.isArray(post.tags) ? post.tags : []).map((tag, i) => (
-                <span
-                  key={i}
-                  className="text-[10px] px-2 py-0.5 rounded-full bg-[#BF00FF]/10 text-[#BF00FF]/80 border border-[#BF00FF]/15"
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  to={`/blog?tag=${encodeURIComponent(tag)}`}
+                  className="text-[10px] px-2 py-0.5 rounded-full bg-[#BF00FF]/10 text-[#BF00FF]/80 border border-[#BF00FF]/15 hover:bg-[#BF00FF]/20 hover:text-[#BF00FF] transition-colors"
                 >
                   {tag}
-                </span>
+                </Link>
               ))}
             </div>
           </div>

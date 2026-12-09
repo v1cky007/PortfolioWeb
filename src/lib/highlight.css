@@ -1,0 +1,43 @@
+/* Code colours for blog posts, matched to the site's purple theme.
+   Light mode is the default; dark mode overrides below. */
+.hljs-comment,
+.hljs-quote { color: #6b7280; font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in { color: #9b00d4; }
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag { color: #047857; }
+.hljs-number,
+.hljs-literal { color: #c2410c; }
+.hljs-title,
+.hljs-title.function_,
+.hljs-section { color: #1d4ed8; }
+.hljs-type,
+.hljs-title.class_ { color: #b45309; }
+.hljs-variable,
+.hljs-params { color: #374151; }
+.hljs-meta,
+.hljs-tag,
+.hljs-name { color: #be185d; }
+
+.dark .hljs-comment,
+.dark .hljs-quote { color: #8b8b9a; }
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-built_in { color: #d580ff; }
+.dark .hljs-string,
+.dark .hljs-attr,
+.dark .hljs-template-tag { color: #6ee7b7; }
+.dark .hljs-number,
+.dark .hljs-literal { color: #fdba74; }
+.dark .hljs-title,
+.dark .hljs-title.function_,
+.dark .hljs-section { color: #93c5fd; }
+.dark .hljs-type,
+.dark .hljs-title.class_ { color: #fcd34d; }
+.dark .hljs-variable,
+.dark .hljs-params { color: #e5e7eb; }
+.dark .hljs-meta,
+.dark .hljs-tag,
+.dark .hljs-name { color: #f9a8d4; }

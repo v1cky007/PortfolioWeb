@@ -135,7 +135,24 @@ http://localhost:5173
 
 ## 📝 Adding a Blog Post
 
-Blog posts live in [`src/Component/blogData.js`](src/Component/blogData.js). To add one, copy an existing entry in that file, give it a new unique `id` (this becomes the URL, e.g. `/blog/my-new-post`), update the title, date, content and other fields, then commit and push. Vercel redeploys the site automatically.
+Each post is a Markdown file in [`src/content/blog/`](src/content/blog/). The file name becomes the URL: `my-new-post.md` → `/blog/my-new-post`.
+
+1. Copy an existing `.md` file in that folder and rename it.
+2. Edit the header between the `---` lines:
+   ```
+   ---
+   title: My New Post
+   excerpt: One-sentence summary shown in lists and link previews
+   date: 2026-12-09
+   category: Career
+   categoryColor: "#FF6B35"
+   tags: ["Career", "Security"]
+   image: "https://images.unsplash.com/photo-..."
+   featured: false
+   ---
+   ```
+3. Write the post below the header. Supported: `## headings`, `### subheadings`, `- lists`, `1. numbered lists`, `**bold**`, `` `inline code` ``, `[links](https://...)`, `---` dividers, and fenced code blocks with a language (for example ` ```js `) for colour highlighting.
+4. Commit and push. Vercel redeploys automatically. Reading time, tag filters, the sitemap and the RSS feed update on their own.
 
 ---
 
