@@ -1,62 +1,84 @@
-import React, { useState } from "react";
-import { Mail, MapPin, Phone, Send, X } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { CheckCircle2, Mail, MapPin, Phone, Send, AlertTriangle } from "lucide-react";
 import emailjs from "@emailjs/browser";
 
 import "./ContactSection.css";
 
+const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+const EMAIL = "v1gneashm007@gmail.com";
+
+// Spam protection (no CAPTCHA needed for a personal site):
+//  - a hidden "website" field that people never see but bots fill in
+//  - submissions faster than MIN_FILL_MS after the form appears are ignored
+//  - EmailJS blocks headless browsers and allows one send per minute
+const MIN_FILL_MS = 3000;
+const MIN_MESSAGE_LENGTH = 10;
+
 export const ContactSection = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [alertVisible, setAlertVisible] = useState(false);
+  const [status, setStatus] = useState({ type: "idle", text: "" }); // idle | sending | success | error
+  const formShownAt = useRef(0);
 
-  const handleSubmit = (e) => {
+  const noteFormShown = () => {
+    if (!formShownAt.current) formShownAt.current = Date.now();
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("user_name") || "").trim();
+    const email = String(data.get("user_email") || "").trim();
+    const message = String(data.get("message") || "").trim();
 
-    emailjs
-      .sendForm(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        e.target,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      )
-      .then(
-        () => {
-          setIsSubmitting(false);
-          setAlertVisible(true);  // Show success alert
-          e.target.reset();       // Clear form
+    // Bots: pretend it worked, send nothing
+    const tooFast = formShownAt.current && Date.now() - formShownAt.current < MIN_FILL_MS;
+    if (data.get("website") || tooFast) {
+      form.reset();
+      setStatus({ type: "success", text: "Thanks! Your message was sent." });
+      return;
+    }
 
-          // Hide alert after 4 seconds
-          setTimeout(() => setAlertVisible(false), 4000);
-        },
-        (error) => {
-          alert("❌ Failed to send message. Please try again.");
-          console.error("EmailJS Error:", error);
-          setIsSubmitting(false);
+    if (message.length < MIN_MESSAGE_LENGTH) {
+      setStatus({ type: "error", text: `Please write a little more (at least ${MIN_MESSAGE_LENGTH} characters).` });
+      return;
+    }
+
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      setStatus({ type: "error", text: `The contact form isn't set up right now. Please email me at ${EMAIL}.` });
+      return;
+    }
+
+    setStatus({ type: "sending", text: "" });
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        { user_name: name, user_email: email, message },
+        {
+          publicKey: PUBLIC_KEY,
+          blockHeadless: true,
+          limitRate: { id: "contact-form", throttle: 60_000 },
         }
       );
+      form.reset();
+      setStatus({ type: "success", text: "Thanks! Your message was sent. I'll get back to you soon." });
+    } catch (error) {
+      const rateLimited = error?.status === 429 || /limit/i.test(String(error?.text || error?.message || ""));
+      setStatus({
+        type: "error",
+        text: rateLimited
+          ? "You just sent a message. Please wait a minute before sending another."
+          : `Sorry, the message couldn't be sent. Please try again, or email me at ${EMAIL}.`,
+      });
+    }
   };
+
+  const isSending = status.type === "sending";
 
   return (
     <section id="contact" className="contact-section">
-      {/* Floating success alert */}
-      {alertVisible && (
-        <div className="popup-alert fixed-alert" role="alert">
-          <div className="custom-alert-content">
-            <strong className="custom-alert-title">Success!</strong>
-            <span className="custom-alert-description">
-              Your message was sent successfully.
-            </span>
-          </div>
-          <button
-            className="custom-alert-close"
-            onClick={() => setAlertVisible(false)}
-            aria-label="Close alert"
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
-
       <div className="contact-container">
         <h2 className="contact-heading">
           Get In <span>Touch</span>
@@ -112,13 +134,28 @@ export const ContactSection = () => {
           <div className="contact-form-container">
             <h3>Send a Message</h3>
 
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form
+              className="contact-form"
+              onSubmit={handleSubmit}
+              onFocus={noteFormShown}
+              onPointerEnter={noteFormShown}
+            >
+              {/* Spam trap: hidden from people and screen readers; bots fill it in */}
+              <div
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}
+              >
+                <label htmlFor="website">Website</label>
+                <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+              </div>
+
               <div>
                 <label htmlFor="name">Your Name</label>
                 <input
                   type="text"
                   id="name"
                   name="user_name"
+                  autoComplete="name"
                   required
                   placeholder="M. Vigneash"
                   maxLength={100}
@@ -131,6 +168,7 @@ export const ContactSection = () => {
                   type="email"
                   id="email"
                   name="user_email"
+                  autoComplete="email"
                   required
                   placeholder="vigneash@example.com"
                   maxLength={254}
@@ -144,17 +182,38 @@ export const ContactSection = () => {
                   name="message"
                   required
                   placeholder="Hello, I'd like to discuss..."
+                  minLength={MIN_MESSAGE_LENGTH}
                   maxLength={1000}
                 />
               </div>
 
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSending}
                 className="contact-submit-button"
               >
-                {isSubmitting ? "Sending..." : "Send Message"} <Send size={16} />
+                {isSending ? "Sending..." : "Send Message"} <Send size={16} aria-hidden="true" />
               </button>
+
+              {/* Result message, announced to screen readers */}
+              <div aria-live="polite" role="status" className="min-h-[1.5rem]">
+                {(status.type === "success" || status.type === "error") && (
+                  <p
+                    className={`flex items-start gap-2 text-sm rounded-lg px-3 py-2 border ${
+                      status.type === "success"
+                        ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                        : "text-red-400 bg-red-500/10 border-red-500/20"
+                    }`}
+                  >
+                    {status.type === "success" ? (
+                      <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    )}
+                    {status.text}
+                  </p>
+                )}
+              </div>
             </form>
           </div>
         </div>
