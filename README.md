@@ -131,6 +131,14 @@ http://localhost:5173
 ```
 *(Port may vary depending on setup)*
 
+### Checks
+```bash
+npm run lint    # code style and React rules
+npm test        # unit and page smoke tests (Vitest)
+npm run build   # production build + link previews, sitemap.xml and rss.xml
+```
+GitHub Actions runs all three on every push and pull request (`.github/workflows/ci.yml`).
+
 ---
 
 ## 📝 Adding a Blog Post
