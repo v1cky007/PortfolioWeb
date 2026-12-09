@@ -25,7 +25,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.emailjs.com https://*.supabase.co https://*.supabase.in wss://*.supabase.co wss://*.supabase.in; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.emailjs.com; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"
         }
       ]
     },
@@ -40,22 +40,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/admin(.*)",
-      "destination": "/404"
-    },
-    {
-      "source": "/dashboard(.*)",
-      "destination": "/404"
-    },
-    {
-      "source": "/panel(.*)",
-      "destination": "/404"
-    },
-    {
-      "source": "/cms(.*)",
-      "destination": "/404"
-    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

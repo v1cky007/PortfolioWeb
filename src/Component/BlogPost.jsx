@@ -3,7 +3,6 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Eye, Clock, Calendar, Share2, Tag } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useBlogPost, useBlogPosts } from "@/hooks/useBlogPosts";
-import { useRecordView } from "@/hooks/useSupabaseViews";
 import logo from "@/assets/logo.png";
 
 // Normalize post fields
@@ -35,7 +34,6 @@ const BlogPost = () => {
   const allPosts = allRawPosts.map(normalizePost);
   const [readingProgress, setReadingProgress] = useState(0);
 
-  useRecordView(id);
 
   useEffect(() => {
     window.scrollTo(0, 0);

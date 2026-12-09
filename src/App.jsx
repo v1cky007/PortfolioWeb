@@ -22,16 +22,9 @@ import ErrorBoundary from './Component/ErrorBoundary';
 import NotFound from './Component/NotFound';
 import SectionDivider from './Component/SectionDivider';
 
-// Blog and admin pages (and the Supabase client they pull in) load only when
-// visited, so the home page downloads much less JavaScript.
+// Blog pages load only when visited, so the home page downloads less JavaScript.
 const BlogPage = lazy(() => import('./Component/BlogPage'));
 const BlogPost = lazy(() => import('./Component/BlogPost'));
-const AdminLayout = lazy(() => import('./Component/AdminLayout'));
-const AdminLogin = lazy(() => import('./Component/AdminLogin'));
-const AdminDashboard = lazy(() => import('./Component/AdminDashboard'));
-const AdminPosts = lazy(() => import('./Component/AdminPosts'));
-const AdminPostEditor = lazy(() => import('./Component/AdminPostEditor'));
-const AdminAnalytics = lazy(() => import('./Component/AdminAnalytics'));
 
 function RouteLoader() {
   return (
@@ -149,20 +142,6 @@ function App() {
           <Route path="/" element={<PortfolioPage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:id" element={<BlogPost />} />
-
-          <Route path="/gate" element={<AdminLogin />} />
-          <Route path="/v1cky" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
-          <Route path="/v1cky/posts" element={<AdminLayout><AdminPosts /></AdminLayout>} />
-          <Route path="/v1cky/posts/new" element={<AdminLayout><AdminPostEditor /></AdminLayout>} />
-          <Route path="/v1cky/posts/edit/:id" element={<AdminLayout><AdminPostEditor /></AdminLayout>} />
-          <Route path="/v1cky/analytics" element={<AdminLayout><AdminAnalytics /></AdminLayout>} />
-
-          <Route path="/admin" element={<NotFound />} />
-          <Route path="/admin/*" element={<NotFound />} />
-          <Route path="/dashboard" element={<NotFound />} />
-          <Route path="/panel" element={<NotFound />} />
-          <Route path="/cms" element={<NotFound />} />
-
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>

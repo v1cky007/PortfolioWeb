@@ -13,7 +13,7 @@ const formatDate = (dateStr) => {
   });
 };
 
-// Normalize post fields (Supabase uses snake_case, static uses camelCase)
+// Normalize post fields (accepts both snake_case and camelCase names)
 function normalizePost(p) {
   return {
     id: p.id,
