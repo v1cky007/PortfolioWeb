@@ -19,6 +19,7 @@ import SplashScreen from './Component/SplashScreen';
 import ErrorBoundary from './Component/ErrorBoundary';
 import NotFound from './Component/NotFound';
 import SectionDivider from './Component/SectionDivider';
+import GithubActivity from './Component/GithubActivity';
 import { useDocumentTitle } from './hooks/useDocumentTitle';
 
 // Blog pages load only when visited, so the home page downloads less JavaScript.
@@ -118,6 +119,7 @@ function PortfolioPage() {
           <SkillsSection />
           <SectionDivider />
           <ProjectsSection />
+          <GithubActivity />
           <SectionDivider />
           <ContactSection />
         </main>
